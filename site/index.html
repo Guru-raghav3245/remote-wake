@@ -200,6 +200,29 @@ details[open]::details-content{block-size:auto;opacity:1}
 summary:after{transition:transform .28s ease}details[open] summary:after{transform:scale(1.08)}
 @media (prefers-reduced-motion:reduce){details::details-content,summary:after{transition:none}}
 footer{padding:var(--s7) 0;color:var(--muted);font-size:12px;display:grid;gap:var(--s3)}
+
+/* phones: every section link in reach, finger-sized targets, full-width buttons, more room for text. Keep last so it wins */
+@media(max-width:640px){
+  html{scroll-padding-top:108px}
+  nav{flex-wrap:wrap;gap:0;padding:var(--s3) 0 0}
+  nav .links{width:100%;margin:0;justify-content:space-between;gap:var(--s2)}
+  nav .links a:not(.contact){display:block}
+  nav .links a{padding:12px 0;font-size:13px}
+  .hero{padding:var(--s6) 0;justify-items:stretch}
+  .ctas{display:grid;gap:var(--s3)}
+  .ctas .abtn,.dl .abtn{display:block;text-align:center;padding:10px 4px}
+  .dl .abtn{font-size:min(13px,3.6vw)}.dl .abtn .t,.dl .abtn .b{font-size:min(7px,1.9vw)}
+  section{padding:var(--s6) 0}
+  .card{padding:var(--s4)}
+  .step,.step .box{min-width:0}.step{padding-left:0}
+  .step:not(:last-child):before{display:none}
+  .step .num{left:var(--s4);top:var(--s4);width:28px;height:28px}
+  .step .box{padding:var(--s4)}
+  .step h3{padding-left:40px;min-height:28px}
+  .step .cmp{display:grid}
+  summary{min-height:44px}
+  details{padding:var(--s2) 0}
+}
 </style>
 </head>
 <body>
