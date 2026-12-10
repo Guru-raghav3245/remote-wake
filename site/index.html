@@ -3,25 +3,25 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Remote Wake: keep your Mac awake and open its terminal from Android</title>
-<meta name="description" content="Free, open-source Mac app that keeps your Mac awake with the lid closed, plus an Android app with a real terminal and file browser to reach it from anywhere over Tailscale. No account with us, no servers in the middle.">
+<title>Remote Wake: open your Mac's coding agents from your Android phone</title>
+<meta name="description" content="Open a coding agent on your Mac from your Android phone. It works on the files on your laptop, even with the lid closed. Free, open source, over Tailscale.">
 <meta name="google-site-verification" content="7J3nbLRTUIRJ0zE9EygfooPl9ULDnJHzhzGrT5_eGKY" />
 <link rel="canonical" href="https://remote-wake.vercel.app/">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Remote Wake">
-<meta property="og:title" content="Remote Wake: let your Mac rest, stay connected">
-<meta property="og:description" content="Keep your Mac awake with the lid closed and open a terminal on it from your Android phone. Free, private, powered by Tailscale.">
+<meta property="og:title" content="Remote Wake: open your Mac's coding agents from your Android phone">
+<meta property="og:description" content="Open a coding agent from your Android phone and let it work on the files on your Mac. Free and private.">
 <meta property="og:url" content="https://remote-wake.vercel.app/">
 <meta property="og:image" content="https://remote-wake.vercel.app/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Remote Wake: let your Mac rest, stay connected">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Remote Wake: let your Mac rest, stay connected">
-<meta name="twitter:description" content="Keep your Mac awake with the lid closed and open a terminal on it from your Android phone. Free and private.">
+<meta name="twitter:title" content="Remote Wake: open your Mac's coding agents from your Android phone">
+<meta name="twitter:description" content="Open a coding agent from your Android phone and let it work on the files on your Mac. Free and private.">
 <meta name="twitter:image" content="https://remote-wake.vercel.app/og.png">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Remote Wake","applicationCategory":"UtilitiesApplication","operatingSystem":"macOS 13 or later, Android","description":"Keeps a Mac awake with the lid closed and lets you open a terminal and browse files on it from an Android phone over Tailscale.","url":"https://remote-wake.vercel.app/","downloadUrl":"https://remote-wake.vercel.app/#download","softwareVersion":"0.4.0","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"image":"https://remote-wake.vercel.app/icon-192.png"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Remote Wake","applicationCategory":"UtilitiesApplication","operatingSystem":"macOS 13 or later, Android","description":"Open coding agents on your Mac from an Android phone and let them work on its files: a terminal and file browser over Tailscale, with the Mac awake while the lid is closed.","url":"https://remote-wake.vercel.app/","downloadUrl":"https://remote-wake.vercel.app/#download","softwareVersion":"0.4.0","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"image":"https://remote-wake.vercel.app/icon-192.png"}</script>
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#0B0B0E">
 <link rel="icon" href="/favicon.ico" sizes="48x48">
@@ -31,7 +31,7 @@
 :root{
   --s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:24px;--s6:32px;--s7:48px;--s8:80px;
   --bg:#0B0B0E;--card:#121217;--soft:#1A1A21;--line:#23232B;--stage:#050507;
-  --text:#E8E8EC;--muted:#8A8A98;--dim:#6B6B78;--accent:#7BE0B0;--on:#06130D;
+  --text:#E8E8EC;--muted:#8A8A98;--dim:#80808E;--accent:#7BE0B0;--on:#06130D;
   --warn:#E3B341;--warnbg:#2B251C;--danger:#E5484D;--pink:#FF6AC1;
   --rw:72px;   /* width of the rose column */
   --mono:ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
@@ -39,7 +39,7 @@
 @media(min-width:860px){:root{--rw:200px}}
 *{box-sizing:border-box}
 html{scroll-padding-top:72px;scroll-behavior:smooth;background:var(--bg)}
-body{position:relative;margin:0;background:var(--bg);color:var(--text);font:400 15px/1.65 var(--mono);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body{position:relative;margin:0;background:var(--bg);color:var(--text);font:400 14px/1.65 var(--mono);-webkit-font-smoothing:antialiased;overflow-x:hidden}
 a{color:inherit}
 h1,h2,h3{margin:0;line-height:1.2;font-weight:700}
 h1{font-size:clamp(28px,5.2vw,46px);letter-spacing:-.02em}
@@ -59,66 +59,91 @@ code{color:var(--accent)}
 /* nav */
 nav{display:flex;align-items:center;gap:var(--s5);padding:var(--s4) 0;position:sticky;top:0;z-index:20;background:rgba(11,11,14,.5);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
 .brand{display:flex;align-items:center;gap:var(--s3);font-weight:700;font-size:16px;text-decoration:none}
-.brand img{width:36px;height:36px;border-radius:10px;display:block}
+.brand img{width:36px;height:36px;border-radius:8px;display:block}
 nav .links{margin-left:auto;display:flex;gap:var(--s5)}
-nav .links a{text-decoration:none;color:var(--muted);font-size:13px}
+nav .links a{text-decoration:none;color:var(--muted);font-size:14px}
 nav .links a:hover{color:var(--accent)}
 @media(max-width:640px){nav .links a:not(.contact){display:none}}
 
 /* ASCII buttons: frame drawn by script from data-label; the top and bottom rows ripple on the main action */
-.abtn{display:inline-block;font:600 13px/1.2 var(--mono);white-space:pre;text-decoration:none;color:var(--accent);background:rgba(123,224,176,.07);padding:6px 8px;border-radius:6px;box-shadow:0 0 18px rgba(123,224,176,.12);cursor:pointer;text-align:left;max-width:100%;overflow:hidden}
-.abtn.quiet{color:var(--muted);background:transparent;box-shadow:none}
+.abtn{display:inline-block;font:600 14px/1.2 var(--mono);white-space:pre;text-decoration:none;color:var(--accent);background:rgba(123,224,176,.07);padding:6px 8px;border-radius:8px;cursor:pointer;text-align:left;max-width:100%;overflow:hidden}
+.abtn.quiet{color:var(--muted);background:transparent}
 .abtn:hover{background:rgba(123,224,176,.14);color:var(--text)}
-.abtn:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--pink);outline-offset:3px}
+.abtn:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 .abtn span{display:block}
 .abtn .t,.abtn .b{font-size:7px;line-height:1.5}
 
 /* hero */
-.hero{padding:var(--s8) 0 var(--s7);display:grid;gap:var(--s5);justify-items:start}
+.hero{padding:var(--s8) 0 var(--s7);display:grid;gap:var(--s5);justify-items:start;align-content:start}
 .eyebrow{font-size:12px;color:var(--dim);letter-spacing:.08em}
 .hero .lead{font-size:16px;color:var(--muted);max-width:46ch}
-.path{font-size:13px;white-space:pre;color:var(--muted);overflow:hidden;max-width:100%}
-.path b{font-weight:400;color:var(--accent)}
 .ctas{display:flex;flex-wrap:wrap;gap:var(--s4);align-items:center}
-.facts{display:flex;flex-wrap:wrap;gap:var(--s2) var(--s5);font-size:13px;color:var(--muted)}
-.facts span:before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 8px var(--accent);margin-right:var(--s2)}
+
+/* the phone in the hero: the Android app's screens (home, terminal, file viewer), playing a short story in front of the Mac window */
+.phw{justify-self:center;width:300px;height:620px}
+.ph{width:300px;height:620px;border-radius:46px;background:#000;padding:10px;box-shadow:0 30px 90px rgba(0,0,0,.8),0 0 0 1px #3a3a44,0 0 70px rgba(123,224,176,.1);transform-origin:top left;text-align:left}
+.phw.float{display:contents}.phw.float .ph{position:absolute;z-index:3}
+.ph .s{position:relative;height:100%;border-radius:36px;background:var(--bg);overflow:hidden;line-height:1.4}
+.ph .v{position:absolute;inset:0;background:var(--bg);padding:42px 14px 14px;display:flex;flex-direction:column}
+.ph .v.off{visibility:hidden}
+.ph .clock{position:absolute;top:14px;left:24px;right:24px;z-index:2;display:flex;justify-content:space-between;font-size:11px;color:var(--muted)}
+.ph .tb{display:flex;align-items:center;gap:9px;font-weight:700;font-size:14px;min-height:36px}
+.ph .tb img{width:26px;height:26px;border-radius:8px}.ph .tb small{display:block;font-size:11px;color:var(--accent)}
+.ph .tb .r{margin-left:auto;display:flex;gap:14px;color:var(--muted)}
+.ph svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;flex:none}
+.ph pre{margin:30px 0 0;font:13px/1.15 var(--mono);color:var(--accent);text-align:center}.ph pre i{font-style:normal}
+.ph .word{text-align:center;font-size:30px;font-weight:800;letter-spacing:4px;color:var(--accent);margin:12px 0 26px;text-shadow:0 0 18px rgba(123,224,176,.45)}
+.ph .c{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;font-size:14px;font-weight:700}.ph .c small{display:block;font-weight:400;font-size:12px;color:var(--muted)}
+.ph .cap{display:flex;justify-content:space-between;font-size:11px;font-weight:700;letter-spacing:1px;color:var(--muted);margin:22px 0 10px}
+.ph .pc{display:flex;align-items:center;gap:12px;color:var(--accent)}.ph .pc div{color:var(--text)}.ph .pc small{color:var(--accent)}.ph .pc em{margin-left:auto;font-style:normal;font-size:18px}
+.ph .term{flex:1;margin:10px -6px 8px;padding:10px;background:var(--stage);border:1px solid var(--line);border-radius:14px;font-size:12px;line-height:1.5}
+.ph .term p{margin-bottom:8px;white-space:pre-wrap}.ph .term .you{color:var(--accent)}.ph .term .dim{color:var(--muted)}.ph .term b{color:var(--accent);font-weight:400}
+.ph .keys{display:flex;gap:5px;margin:0 -6px 5px;white-space:nowrap;overflow:hidden}.ph .keys span{flex:1;text-align:center;font-size:11px;padding:6px 7px;background:var(--card);border:1px solid var(--line);border-radius:8px}.ph .keys .stop{color:var(--danger)}
+.ph .doc{flex:1;margin-top:12px;background:#f4f4f6;color:#17171c;border-radius:8px;padding:20px 18px;display:flex;flex-direction:column}
+.ph .doc h4{margin:0;font-size:16px}.ph .doc p{font-size:11px;color:#62626e}
+.ph .bars{flex:1;display:flex;align-items:flex-end;gap:18px;margin:30px 0 0;border-bottom:1px solid #b9b9c4;max-height:260px}
+.ph .bars i{flex:1;background:#2f9e73;border-radius:5px 5px 0 0;transform-origin:bottom}
+.ph .months{display:flex;gap:18px;font-size:11px;color:#62626e;margin-top:6px}.ph .months span{flex:1;text-align:center}
+
+/* the three points under the buttons */
+.points{list-style:none;margin:var(--s4) 0 0;padding:0;display:grid;gap:var(--s4);max-width:46ch;font-size:16px}
+.points li{border-left:2px solid var(--line);padding-left:var(--s4)}
+.points h3{font-size:14px}
+.points p{color:var(--muted);font-size:14px;margin-top:var(--s1)}
 
 /* sections */
 section{padding:var(--s7) 0}
 .head{display:grid;gap:var(--s3);margin-bottom:var(--s5);max-width:60ch}
-.head h2:before{content:"> ";color:var(--pink)}
+.head h2:before{content:"> ";color:var(--accent)}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:var(--s5)}
-.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:var(--s4)}
 .card p{color:var(--muted);margin-top:var(--s2);font-size:14px}
 .steps{list-style:none;margin:0;padding:0;display:grid;gap:var(--s4);max-width:760px}
 .step{position:relative;padding-left:56px}
 .step:not(:last-child):before{content:"";position:absolute;left:17px;top:40px;bottom:calc(-1 * var(--s4) - 4px);width:1px;background:var(--line)}
-.step .num{position:absolute;left:0;top:0;width:36px;height:36px;display:grid;place-items:center;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--accent);font-size:14px;font-weight:700}
+.step .num{position:absolute;left:0;top:0;width:36px;height:36px;display:grid;place-items:center;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--accent);font-size:14px;font-weight:700}
 .step .box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:var(--s4) var(--s5)}
 .step h3{display:flex;align-items:center;gap:var(--s3);flex-wrap:wrap}
 .step .who{display:grid;grid-template-columns:56px 1fr;gap:var(--s3);margin-top:var(--s3);align-items:start}
 .step .who p{color:var(--muted);font-size:14px;margin:0}.step .who b{color:var(--text);font-weight:600}
-.step .tag{font-size:11px;line-height:1;padding:5px 0;border:1px solid var(--line);border-radius:6px;color:var(--muted);text-align:center;margin-top:3px}
-.step .tag.mac{color:#6CB6FF;border-color:rgba(108,182,255,.45);background:rgba(108,182,255,.09)}
-.step .tag.phone{color:#E3B341;border-color:rgba(227,179,65,.45);background:rgba(227,179,65,.09)}
-.step .imp{font-size:11px;font-weight:600;color:var(--pink);border:1px solid rgba(255,106,193,.4);border-radius:6px;padding:3px 8px}
-.step.key .num{color:var(--pink);border-color:rgba(255,106,193,.5)}
-.step.key .box{border-color:rgba(123,224,176,.45);box-shadow:0 0 32px rgba(123,224,176,.1)}
-.step .cmp{display:flex;flex-wrap:wrap;gap:var(--s3) var(--s5);margin-top:var(--s4);padding:var(--s3) var(--s4);background:var(--stage);border:1px solid var(--line);border-radius:10px;font-size:13px;color:var(--muted)}
+.step .tag{font-size:12px;line-height:1;padding:5px 0;border:1px solid var(--line);border-radius:8px;color:var(--muted);text-align:center;margin-top:3px}
+.step .imp{font-size:12px;font-weight:600;color:var(--accent);border:1px solid rgba(123,224,176,.4);border-radius:8px;padding:3px 8px}
+.step.key .num{border-color:rgba(123,224,176,.5)}
+.step.key .box{border-color:rgba(123,224,176,.45)}
+.step .cmp{display:flex;flex-wrap:wrap;gap:var(--s3) var(--s5);margin-top:var(--s4);padding:var(--s3) var(--s4);background:var(--stage);border:1px solid var(--line);border-radius:8px;font-size:14px;color:var(--muted)}
 .step .cmp span{display:flex;align-items:center;gap:var(--s2)}.step .cmp b{font-weight:700;margin-right:var(--s1)}
 .step .cmp .dot{margin:0;width:8px;height:8px;border-radius:50%;background:currentColor;box-shadow:0 0 6px currentColor}
 .step .ok{color:var(--accent)}.step .bad{color:var(--danger)}
 @media(max-width:560px){.step{padding-left:48px}.step .num{width:32px;height:32px}.step:not(:last-child):before{left:15px}.step .who{grid-template-columns:1fr;gap:var(--s2)}.step .tag{justify-self:start;padding:5px 10px;margin-top:0}}
 
 /* app mockups */
-.mac{width:420px;max-width:100%;border:1px solid var(--line);border-radius:14px;background:var(--bg);overflow:hidden}
+div.mac{width:420px;max-width:100%;border:1px solid var(--line);border-radius:14px;background:var(--bg);overflow:hidden}
 .mac .bar{height:32px;background:var(--card);display:flex;gap:7px;align-items:center;padding:0 var(--s3);border-bottom:1px solid var(--line)}
 .mac .bar i{width:10px;height:10px;border-radius:50%;background:var(--line)}
 .mac .bar i:nth-child(1){background:#ff5f57}.mac .bar i:nth-child(2){background:#febc2e}.mac .bar i:nth-child(3){background:#28c840}
 .mac .body{padding:var(--s5);display:grid;gap:var(--s4)}
 .mhead{display:flex;align-items:center;gap:var(--s3);font-weight:700;font-size:18px}
 .mhead img{width:32px;height:32px;border-radius:9px}
-.stage{background:var(--stage);border:1px solid var(--line);border-radius:12px;padding:var(--s5) var(--s3);text-align:center}
+.stage{background:var(--stage);border:1px solid var(--line);border-radius:14px;padding:var(--s5) var(--s3);text-align:center}
 .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 8px var(--accent);margin-right:var(--s2)}
 
 /* the Mac app peeking in from the right edge: a pixel-faithful copy of the real window (884 x 562 pt, measured from a screenshot and the SwiftUI source), scaled by script */
@@ -126,44 +151,44 @@ section{padding:var(--s7) 0}
 .peek .mac{letter-spacing:.0145em;width:884px;max-width:none;border:0;border-radius:17px;background:var(--bg);box-shadow:0 30px 90px rgba(0,0,0,.65),0 0 0 .5px rgba(255,255,255,.14),0 0 60px rgba(123,224,176,.05)}
 .peek .bar{height:32.5px;box-sizing:border-box;background:#232323;border-bottom:.5px solid #1c1c1f;padding:0 9px;gap:9px;align-items:center}
 .peek .bar i{width:14px;height:14px}.peek .bar i:nth-child(1){background:#e16557}.peek .bar i:nth-child(2){background:#f3c11f}.peek .bar i:nth-child(3){background:#5cbc1e}
-.peek .bar b{margin-left:6.5px;font:600 13px/1 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;color:#9f9f9f}
+.peek .bar b{margin-left:6.5px;font:600 19px/1 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;color:#9f9f9f}
 .peek .body{padding:24px;gap:24px;display:grid}
-.peek .mhead{margin-bottom:-1px;display:flex;align-items:center;gap:12px;font:700 22px/1.2 var(--mono);color:var(--text)}
+.peek .mhead{margin-bottom:-1px;display:flex;align-items:center;gap:12px;font:700 32px/1.2 var(--mono);color:var(--text)}
 .peek .mhead img{width:36px;height:36px;border-radius:0}
-.peek .mhead .help{margin-left:auto;font:500 13px/1 var(--mono);color:var(--muted)}
+.peek .mhead .help{margin-left:auto;font:500 19px/1 var(--mono);color:var(--muted)}
 .peek .two{display:grid;grid-template-columns:540px 280px;gap:16px;align-items:start}
 .peek .hero2{background:var(--card);box-shadow:inset 0 0 0 1px var(--line);border-radius:14px;padding:16px;display:grid;gap:12px}
 .peek .stage{position:relative;background:var(--stage);border:0;border-radius:10px;padding:0;height:120px;overflow:hidden}.peek .stage::after{content:"";position:absolute;inset:0;border:1px solid var(--line);border-radius:10px}.peek .stage canvas{display:block;width:100%;height:100%}
-.peek .pathl{font:11px/14.5px var(--mono);white-space:pre;color:var(--muted)}
+.peek .pathl{font:15.5px/21px var(--mono);white-space:pre;color:var(--muted)}
 .peek .pathl .m{color:var(--muted)}.peek .dsh{letter-spacing:0}
 .peek .act{display:flex;gap:16px;align-items:center}
-.peek .act .abtn{flex:none;letter-spacing:.0125em;font:700 13px/16px var(--mono);padding:4px 8px;border-radius:4px;box-shadow:none;background:transparent;color:var(--muted)}
-.peek .act p{font:400 12px/15px var(--mono);color:var(--muted);margin:0 -4px 0 0}
+.peek .act .abtn{flex:none;letter-spacing:.0125em;font:700 18px/22px var(--mono);padding:4px 8px;border-radius:4px;box-shadow:none;background:transparent;color:var(--muted)}
+.peek .act p{font:400 18px/23px var(--mono);color:var(--muted);margin:0 -4px 0 0}
 .peek .rd{padding-top:1px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line);border-radius:14px}
 .peek .rd div{padding:12px}
 .peek .rd div+div{border-top:1px solid var(--line)}
-.peek .rd small{display:block;font:11px/14px var(--mono);color:var(--muted);margin-bottom:4px}
-.peek .rd .v{display:flex;align-items:center;gap:8px;height:16px;font:12px/16px var(--mono);color:var(--text);white-space:nowrap;overflow:hidden}
-.peek .rd .v b{font:600 13px/16px var(--mono)}
-.peek .abtn .t,.peek .abtn .b{font-size:13px;line-height:16px}
+.peek .rd small{display:block;font:17px/21px var(--mono);color:var(--muted);margin-bottom:4px}
+.peek .rd .v{display:flex;align-items:center;gap:8px;height:24px;font:18px/24px var(--mono);color:var(--text);white-space:nowrap;overflow:hidden}
+.peek .rd .v b{font:600 19px/24px var(--mono)}
+.peek .abtn .t,.peek .abtn .b{font-size:18px;line-height:22px}
 .peek .dot{width:8px;height:8px;margin:0;flex:none;border-radius:50%;background:currentColor;box-shadow:0 0 4px currentColor}
 .peek .ok{color:var(--accent)}.peek .bad{color:var(--danger)}.peek .wn{color:var(--warn)}
-.peek .lg{background:var(--card);box-shadow:inset 0 0 0 1px var(--line);border-radius:14px;padding:8px 0;height:148px;box-sizing:border-box;font:11.5px/22px var(--mono)}
-.peek .lg div{display:flex;gap:8px;height:22px;padding:0 12px 0 11px;white-space:pre;color:var(--text)}
-.peek .lg .n,.peek .lg .t{color:var(--dim)}.peek .lg .g{width:64px;flex:none}
+.peek .lg{background:var(--card);box-shadow:inset 0 0 0 1px var(--line);border-radius:14px;padding:8px 0;height:152px;box-sizing:border-box;font:18px/34px var(--mono)}
+.peek .lg div{display:flex;gap:8px;height:34px;padding:0 12px 0 11px;white-space:pre;color:var(--text)}
+.peek .lg .n,.peek .lg .t{color:var(--dim)}.peek .lg .g{width:100px;flex:none}
 .peek .lg .you{border-radius:0 11px 11px 0;background:rgba(255,106,193,.10);box-shadow:inset 2px 0 var(--pink)}
 
 /* download */
 .dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:var(--s4)}
 .dl .card{display:grid;gap:var(--s4);align-content:start}
-.dl ul{margin:0;padding-left:var(--s5);color:var(--muted);font-size:13px;display:grid;gap:var(--s2)}
-.note{background:var(--warnbg);color:var(--warn);border-radius:12px;padding:var(--s4);font-size:13px;margin-top:var(--s4)}
+.dl ul{margin:0;padding-left:var(--s5);color:var(--muted);font-size:14px;display:grid;gap:var(--s2)}
+.note{background:var(--warnbg);color:var(--warn);border-radius:14px;padding:var(--s4);font-size:14px;margin-top:var(--s4)}
 .note b{font-weight:700}
 
 /* faq + footer */
 details{border-top:1px solid var(--line);padding:var(--s4) 0}
 details:last-of-type{border-bottom:1px solid var(--line)}
-summary{cursor:pointer;font-weight:600;font-size:15px;list-style:none;display:flex;justify-content:space-between;gap:var(--s4);min-height:28px;align-items:center}
+summary{cursor:pointer;font-weight:600;font-size:16px;list-style:none;display:flex;justify-content:space-between;gap:var(--s4);min-height:28px;align-items:center}
 summary::-webkit-details-marker{display:none}
 summary:after{content:"[+]";color:var(--accent);flex:none}
 details[open] summary:after{content:"[-]"}
@@ -189,14 +214,48 @@ footer{padding:var(--s7) 0;color:var(--muted);font-size:12px;display:grid;gap:va
   <main>
   <header class="hero">
     <div class="eyebrow">REMOTE WAKE / FOR MAC + ANDROID</div>
-    <h1>Let your Mac rest.<br>Stay connected.</h1>
-    <p class="lead">Keep your Mac awake with the lid closed, and open a terminal on it from your Android phone, from anywhere.</p>
-    <div class="path" id="path" aria-hidden="true">[phone] ---------o--------- [mac awake]</div>
+    <h1>Your coding agent,<br>opened from your phone.</h1>
+    <p class="lead">Start an agent on your Mac from your Android phone. It reads and edits the files on your laptop, just as it does when you are at the desk.</p>
     <div class="ctas">
       <a class="abtn" data-act href="#download" data-label="DOWNLOAD">[ DOWNLOAD ]</a>
       <a class="abtn quiet" href="#how" data-label="HOW IT WORKS">[ HOW IT WORKS ]</a>
     </div>
-    <div class="facts"><span>Free</span><span>Private: no servers of ours</span><span>Open source</span></div>
+    <div class="phw" aria-hidden="true"><div class="ph"><div class="s">
+      <div class="clock"><span>9:41</span><span>5G</span></div>
+      <div class="v home">
+        <div class="tb"><img src="/logo.png" alt="">remote-wake</div>
+        <pre></pre>
+        <div class="word">ONLINE</div>
+        <div class="c">Tailscale is on<small>100.64.0.21</small></div>
+        <div class="cap"><span>YOUR COMPUTERS</span><span>Edit</span></div>
+        <div class="c pc"><svg viewBox="0 0 24 24"><path d="M5 6h14v10H5zM2 19h20"/></svg><div>my-macbook<small>Online</small></div><em>&gt;</em></div>
+      </div>
+      <div class="v shell off">
+        <div class="tb"><div>my-macbook<small>connected</small></div><span class="r"><svg viewBox="0 0 24 24"><path d="M3 6h6l2 2h10v11H3z"/></svg><svg viewBox="0 0 24 24"><path d="M2 7h20v11H2zM6 11h.01M10 11h.01M14 11h.01M18 11h.01M7 15h10"/></svg></span></div>
+        <div class="term">
+          <p><span class="dim">~/shop %</span> claude</p>
+          <p class="you">&gt; chart last quarter's sales</p>
+          <p><b>&#9679;</b> Read sales.csv</p>
+          <p><b>&#9679;</b> Wrote chart.py</p>
+          <p><b>&#9679;</b> Ran python3 chart.py</p>
+          <p><b>&#9679;</b> Ran open chart.pdf</p>
+          <p class="dim">Chart is on your phone.</p>
+        </div>
+        <div class="keys"><span class="stop">Stop ^C</span><span>claude</span><span>ls</span><span>git status</span></div><div class="keys"><span>Esc</span><span>Tab</span><span>Ctrl</span><span>&larr;</span><span>&darr;</span><span>&uarr;</span><span>&rarr;</span></div><div class="keys"><span>|</span><span>/</span><span>~</span><span>-</span><span>_</span><span>*</span><span>^D</span></div>
+      </div>
+      <div class="v view off">
+        <div class="tb">chart.pdf<span class="r"><svg viewBox="0 0 24 24"><path d="M12 4v11m-5-4 5 5 5-5M5 20h14"/></svg><svg viewBox="0 0 24 24"><path d="M18 8a3 3 0 1 0-3-3 3 3 0 0 0 3 3zM6 15a3 3 0 1 0-3-3 3 3 0 0 0 3 3zM18 22a3 3 0 1 0-3-3 3 3 0 0 0 3 3zM9 10.500 15 6.500M9 13.500l6 4"/></svg></span></div>
+        <div class="doc"><h4>Sales, July to September</h4><p>from sales.csv</p>
+          <div class="bars"><i style="height:48%"></i><i style="height:66%"></i><i style="height:92%"></i></div>
+          <div class="months"><span>Jul</span><span>Aug</span><span>Sep</span></div>
+        </div>
+      </div>
+    </div></div></div>
+    <ul class="points">
+      <li><h3>Open it from your phone</h3><p>Type your agent&rsquo;s command in the terminal and give it a task. It runs on your Mac, not on the phone.</p></li>
+      <li><h3>Works on your real files</h3><p>It reads, edits and runs your projects, with the login already saved on the Mac.</p></li>
+      <li><h3>See what it made</h3><p>Ask it to open a file and it shows on your phone. Browse, view and share files too.</p></li>
+    </ul>
   </header>
 
   <section id="how">
@@ -208,6 +267,7 @@ footer{padding:var(--s7) 0;color:var(--muted);font-size:12px;display:grid;gap:va
       <li class="step key"><span class="num">4</span><div class="box"><h3>Turn on Stay awake<span class="imp">important</span></h3><div class="who"><span class="tag mac">mac</span><p>Switch <b>Stay awake</b> on. The big word in the app must say <b>AWAKE</b>. If it says ASLEEP, closing the lid puts the Mac to sleep and your phone cannot reach it.</p></div><div class="cmp"><span><i class="dot ok"></i><b class="ok">AWAKE</b> safe to close the lid</span><span><i class="dot bad"></i><b class="bad">ASLEEP</b> turn the switch on first</span></div></div></li>
       <li class="step"><span class="num">5</span><div class="box"><h3>Close the lid</h3><div class="who"><span class="tag mac">mac</span><p>Once the app shows AWAKE, close the lid and walk away. The Mac keeps running with the screen off.</p></div></div></li>
       <li class="step"><span class="num">6</span><div class="box"><h3>Tap your Mac on the phone</h3><div class="who"><span class="tag phone">phone</span><p>Your Mac shows up in the list. Type your Mac user name and you are in a real terminal. Allow background running when asked. About every 12 hours Tailscale asks for a one-tap approval.</p></div></div></li>
+      <li class="step"><span class="num">7</span><div class="box"><h3>Start your agent</h3><div class="who"><span class="tag phone">phone</span><p>Run it in the terminal as you would at your desk. It works in the folders on your Mac.</p></div></div></li>
     </ol>
   </section>
 
@@ -228,24 +288,15 @@ footer{padding:var(--s7) 0;color:var(--muted);font-size:12px;display:grid;gap:va
     <div class="note"><b>Expect two warnings.</b> The apps are not yet signed with a paid developer certificate. On the Mac, right-click the app and choose Open the first time. On Android, allow installs from your browser, and tap "Install anyway" if Play Protect asks.</div>
   </section>
 
-  <section>
-    <div class="head"><h2>Made for leaving your Mac behind</h2></div>
-    <div class="grid3">
-      <div class="card"><h3>Awake with the lid closed</h3><p>A small background service keeps the Mac running with the lid closed. Plugged in is best; on battery it also stays awake until the battery runs out.</p></div>
-      <div class="card"><h3>Private by design</h3><p>Your phone and Mac talk directly over Tailscale. There is no Remote Wake account and no server of ours in the middle.</p></div>
-      <div class="card"><h3>A real terminal</h3><p>Full-screen programs, an extra keys row for Esc, Tab and Ctrl, and automatic reconnect when the network drops.</p></div>
-    </div>
-  </section>
-
-
   <section id="faq">
     <div class="head"><h2>Questions</h2></div>
+    <details><summary>Which agents work with it?</summary><p>Agents that run in a terminal on your Mac. You start and answer them from the terminal on your phone.</p></details>
+    <details><summary>Does my agent keep running if I close the app?</summary><p>Yes, and also if the connection drops. The app reconnects by itself and you land back in the same session. The Mac has to stay awake and logged in.</p></details>
+    <details><summary>My agent asks me to log in on the phone?</summary><p>Some agents keep their login in the Mac's Keychain, which a phone connection cannot open. The Mac app solves this with <b>Phone sessions</b>, which are always on: phone terminals join a session in your desktop login, where those saved logins work. The app adds a short, marked block to your <code>~/.zshrc</code> (delete it and the app adds it back at the next start) and needs the Mac to be logged in (a locked screen is fine).</p></details>
 <details><summary>Does my Mac stay awake on battery?</summary><p>Yes. It stays awake on battery too, but when the battery runs out the Mac shuts down and cannot be reached until someone plugs it in. The apps warn you whenever the Mac is unplugged. Keep it plugged in for long stays, and do not close it in a bag: a Mac that never sleeps gets warm.</p></details>
     <details><summary>What is Tailscale and do I need an account?</summary><p>Tailscale makes the private link between your devices. You need a free account, and you sign in once on the Mac and once on the phone with the same account.</p></details>
     <details><summary>Every so often my phone asks me to approve a connection.</summary><p>That is Tailscale's safety check, about every 12 hours. The app shows an Approve button that opens the approval page.</p></details>
-    <details><summary>Claude Code or another tool asks me to log in on the phone?</summary><p>Tools like Claude Code keep their login in the Mac's Keychain, which a phone connection cannot open. The Mac app solves this with <b>Phone sessions</b>, which are always on: phone terminals join a session in your desktop login, where those saved logins work. The app adds a short, marked block to your <code>~/.zshrc</code> (delete it and the app adds it back at the next start) and needs the Mac to be logged in (a locked screen is fine).</p></details>
     <details><summary>The Mac asked me to allow access, and I am away from it?</summary><p>macOS only shows those prompts on the Mac&rsquo;s own screen, so a phone session cannot answer them. Setup has a step for this: switch on <b>Remote Wake Menu</b> in System Settings &rarr; Privacy &amp; Security &rarr; Full Disk Access once, while you are at the Mac. After that, programs you run from the phone can read your files without asking. Full Disk Access is broad, so only do this on a Mac you trust the phone with. After each update of the Mac app, macOS forgets the setting and you switch it on again.</p></details>
-    <details><summary>What if the connection drops?</summary><p>The app reconnects by itself. Phone sessions are always on in the Mac app, so your programs keep running and you land back in the same session.</p></details>
     <details><summary>What happens after a power cut?</summary><p>If FileVault is on, the Mac waits for its password at startup, and nothing can reach it until someone unlocks it.</p></details>
     <details><summary>Is there an iPhone app?</summary><p>Not yet.</p></details>
 
@@ -276,12 +327,20 @@ footer{padding:var(--s7) 0;color:var(--muted);font-size:12px;display:grid;gap:va
         </div>
       </div>
       <div class="lg">
-        <div><span class="n">  1</span><span class="t">15:51:46</span><span class="g ok">tailscale</span>running &middot; 100.64.0.12</div>
-        <div><span class="n">  2</span><span class="t">15:51:46</span><span class="g wn">phone</span>my-phone offline</div>
-        <div><span class="n">  3</span><span class="t">15:51:46</span><span class="g ok">app</span>Remote Wake started</div>
-        <div><span class="n">  4</span><span class="t">15:51:46</span><span class="g ok">tailscale</span>running &middot; 100.64.0.12</div>
-        <div><span class="n">  5</span><span class="t">15:51:46</span><span class="g ok">daemon</span>stay awake on</div>
-        <div class="you"><span class="n">  6</span><span class="t">15:52:01</span><span class="g ok">phone</span>my-phone online</div>
+        <div><span class="n">  1</span><span class="t">15:48:02</span><span class="g ok">app</span>Remote Wake started</div>
+        <div><span class="n">  2</span><span class="t">15:48:02</span><span class="g ok">daemon</span>stay awake on</div>
+        <div><span class="n">  3</span><span class="t">15:48:03</span><span class="g ok">power</span>plugged in</div>
+        <div><span class="n">  4</span><span class="t">15:48:05</span><span class="g ok">tailscale</span>running &middot; 100.64.0.12</div>
+        <div><span class="n">  5</span><span class="t">15:48:07</span><span class="g ok">phone</span>my-phone online</div>
+        <div><span class="n">  6</span><span class="t">15:49:30</span><span class="g wn">power</span>on battery</div>
+        <div><span class="n">  7</span><span class="t">15:50:12</span><span class="g ok">power</span>plugged in</div>
+        <div><span class="n">  8</span><span class="t">15:51:20</span><span class="g wn">phone</span>my-phone offline</div>
+        <div><span class="n">  9</span><span class="t">15:51:46</span><span class="g ok">tailscale</span>running &middot; 100.64.0.12</div>
+        <div><span class="n"> 10</span><span class="t">15:51:46</span><span class="g wn">phone</span>my-phone offline</div>
+        <div><span class="n"> 11</span><span class="t">15:51:46</span><span class="g ok">app</span>Remote Wake started</div>
+        <div><span class="n"> 12</span><span class="t">15:51:46</span><span class="g ok">tailscale</span>running &middot; 100.64.0.12</div>
+        <div><span class="n"> 13</span><span class="t">15:51:46</span><span class="g ok">daemon</span>stay awake on</div>
+        <div class="you"><span class="n"> 14</span><span class="t">15:52:01</span><span class="g ok">phone</span>my-phone online</div>
       </div>
     </div>
   </div>
@@ -295,7 +354,7 @@ footer{padding:var(--s7) 0;color:var(--muted);font-size:12px;display:grid;gap:va
     var l=a.getAttribute("data-label"),n=l.length+6;
     a.setAttribute("aria-label",l.toLowerCase().replace(/^./,function(c){return c.toUpperCase()}));
     a.innerHTML='<span aria-hidden="true" class="t"></span><span aria-hidden="true">|  '+l+'  |</span><span aria-hidden="true" class="b"></span>';
-    a._n=a.closest(".peek")?n:Math.round(n*13/7);draw(a,0);   // border runs at 7px, so it needs 13/7 as many characters to span the label line
+    a._n=a.closest(".peek")?n:Math.round(n*14/7);draw(a,0);   // border runs at 7px, so it needs 14/7 as many characters to span the label line
   });
   function line(n,t,k){var s="+";for(var i=1;i<n-1;i++){s+=k?RAMP[Math.floor((Math.sin(i*.55-t*.3+k)+1)/2*9)]:"-"}return s+"+"}
   function draw(a,t){var act=a.hasAttribute("data-act")&&!calm;a.querySelector(".t").textContent=line(a._n,t,act?1:0);a.querySelector(".b").textContent=line(a._n,t,act?2.4:0)}
@@ -323,22 +382,20 @@ footer{padding:var(--s7) 0;color:var(--muted);font-size:12px;display:grid;gap:va
   if(!calm){var last=0;(function f(ms){requestAnimationFrame(f);if(ms-last<66||!cv.offsetParent)return;last=ms;draw(ms/1000)})(0)}
 })();
 
-/* ---------- the Mac window at the right edge: sized to the room beside the headline, about 75% visible ---------- */
+/* ---------- the Mac window at the right edge: sized to the room beside the headline, about 65% visible, and tall enough to reach the buttons ---------- */
 (function(){
-  var p=document.querySelector(".peek"),h=document.querySelector(".hero h1");if(!p||!h)return;
+  var p=document.querySelector(".peek"),h=document.querySelector(".hero h1"),c=document.querySelector(".hero .ctas"),lg=p&&p.querySelector(".lg");if(!p||!h)return;
+  var lines=[].slice.call(lg.children);
   function fit(){
     var W=document.documentElement.clientWidth,left=h.getBoundingClientRect().right+scrollX+28,s=(W-left)/(884*.75);
     if(s<.42){p.style.display="none";return}
     s=Math.min(s,.9);p.style.left=Math.round(W-884*s*.65)+"px";p.style.transform="scale("+s.toFixed(3)+")";p.style.display="block";
+    // start from 4 log rows of 34, then add rows until the window's bottom reaches the buttons
+    lg.style.height="152px";lines.forEach(function(d,i){d.style.display=i<lines.length-4?"none":""});
+    var n=Math.max(4,Math.min(lines.length,4+Math.round(((c.getBoundingClientRect().bottom+scrollY-p.offsetTop)/s-p.offsetHeight)/34)));
+    lg.style.height=16+34*n+"px";lines.forEach(function(d,i){d.style.display=i<lines.length-n?"none":""});
   }
   fit();addEventListener("resize",fit);
-})();
-
-/* ---------- path line: the dot travels while the phone reaches an awake Mac ---------- */
-(function(){
-  var el=document.getElementById("path"),calm=matchMedia("(prefers-reduced-motion: reduce)").matches,N=21,i=0;
-  function f(){var s="";for(var k=0;k<N;k++)s+=k===i?"o":"-";el.innerHTML="[phone] "+s.replace("o","<b>o</b>")+" [mac awake]"}
-  f();if(!calm)setInterval(function(){i=(i+1)%N;f()},140);
 })();
 
 /* ---------- the rose: a 3D rose drawn as shaded characters, turned by scrolling ---------- */
@@ -430,6 +487,81 @@ footer{padding:var(--s7) 0;color:var(--muted);font-size:12px;display:grid;gap:va
       location.href="googlegmail:///co?to="+encodeURIComponent(to)+"&subject="+encodeURIComponent(sub);
     }else window.open("https://mail.google.com/mail/?view=cm&fs=1&to="+encodeURIComponent(to)+"&su="+encodeURIComponent(sub),"_blank","noopener");
   });
+})();
+/* ---------- the phone: beside the headline and over the Mac window when there is room, otherwise under the buttons. Runs after the window is sized ---------- */
+(function(){
+  var w=document.querySelector(".phw"),ph=w.querySelector(".ph"),p=document.querySelector(".peek"),hero=document.querySelector(".hero"),h=hero.querySelector("h1"),lead=hero.querySelector(".lead"),page=document.querySelector(".page");
+  function fit(){
+    hero.style.minHeight="";
+    var W=document.documentElement.clientWidth,float=p.style.display==="block",k=0,left=0;
+    if(float){left=Math.max(lead.getBoundingClientRect().right+24,p.getBoundingClientRect().left-90);k=Math.min(.82,(W-left-16)/300)}
+    float=k>=.55;w.classList.toggle("float",float);
+    if(!float){ph.style.cssText="";return}
+    var o=page.getBoundingClientRect(),top=Math.max(h.getBoundingClientRect().bottom+34,p.querySelector(".stage").getBoundingClientRect().bottom+14)-o.top;   // never over the AWAKE word
+    ph.style.left=Math.round(left-o.left)+"px";ph.style.top=Math.round(top)+"px";ph.style.transform="scale("+k.toFixed(3)+")";
+    hero.style.minHeight=Math.round(top+620*k+32-(hero.getBoundingClientRect().top-o.top))+"px";
+  }
+  fit();addEventListener("resize",fit);
+
+  // the app's ASCII laptop (theme.dart): 28 columns, the screen rippling while the Mac is online
+  var pre=ph.querySelector("pre"),R=" .:-=+*#%@",calm=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function pad(t){var l=(28-t.length)>>1;return " ".repeat(l)+t+" ".repeat(28-t.length-l)}
+  var scr=pad("|"+"#".repeat(22)+"|"),rows=[pad("."+"-".repeat(22)+"."),scr,scr,scr,scr,scr,pad("'"+"-".repeat(22)+"'"),".-'"+"-".repeat(22)+"'-.","'"+"-".repeat(26)+"'"];
+  function art(t){pre.innerHTML=rows.map(function(row,r){return row.split("").map(function(c,i){var a=.6;if(c==="#"){var b=.5+.5*Math.sin(i*.45-t*2.2+r*.7);c=R[Math.floor(3+b*6)];a=.35+b*.65}return c===" "?c:'<i style="opacity:'+a.toFixed(2)+'">'+c+"</i>"}).join("")}).join("\n")}
+  art(0);if(!calm){var t=0;setInterval(function(){t+=.1;art(t)},100)}
+})();
+</script>
+<script src="/motion.js"></script>
+<script>
+/* ---------- entrances and feedback, with Motion (motion.dev, self-hosted). Hidden start states are set here, not in CSS, so the page stays readable if the script fails ---------- */
+(function(){
+  var M=window.Motion;if(!M||matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  var animate=M.animate,stagger=M.stagger,spring={type:"spring",visualDuration:.5,bounce:.15};
+  function all(q){return [].slice.call(document.querySelectorAll(q))}
+  function rise(els,delay){animate(els,{opacity:[0,1],y:[18,0]},Object.assign({delay:stagger(.07,{startDelay:delay||0})},spring))}
+
+  rise(all(".hero > *:not(.phw)"));
+  // the Mac window slides in (its wrapper carries the scale, so move the window inside), then its log prints line by line
+  animate(".peek .mac",{opacity:[0,1],x:[90,0]},{type:"spring",visualDuration:.8,bounce:.1,delay:.2});
+  animate(all(".peek .lg div"),{opacity:[0,1],x:[-8,0]},{delay:stagger(.09,{startDelay:.8}),duration:.25});
+
+  // the phone's story: connected, ask the agent, the chart arrives. With reduced motion (above) it simply stays on ONLINE
+  (function(){
+    var ph=document.querySelector(".ph"),home=ph.querySelector(".home"),shell=ph.querySelector(".shell"),view=ph.querySelector(".view"),seen=false;
+    var lines=[].slice.call(shell.querySelectorAll(".term p")),bars=[].slice.call(view.querySelectorAll(".bars i"));
+    function wait(sec){return new Promise(function(done){setTimeout(done,sec*1000)})}
+    M.inView(ph,function(){seen=true;return function(){seen=false}});
+    animate(ph.querySelector(".s"),{opacity:[0,1]},{duration:.6,delay:.4});
+    (async function play(){
+      for(;;){
+        await wait(3.2);
+        while(!seen||document.hidden)await wait(.5);
+        await animate(ph.querySelector(".pc"),{scale:[1,.95,1]},{duration:.35});
+        lines.forEach(function(l){l.style.opacity=0});
+        shell.classList.remove("off");await animate(shell,{x:["100%","0%"]},spring);
+        for(var i=0;i<lines.length;i++){await wait(i<2?.7:.5);animate(lines[i],{opacity:[0,1],y:[8,0]},spring)}
+        await wait(1);
+        view.classList.remove("off");animate(view,{y:["100%","0%"]},spring);
+        animate(bars,{scaleY:[0,1]},Object.assign({delay:stagger(.12,{startDelay:.35})},spring));
+        await wait(4);
+        shell.classList.add("off");await animate(view,{opacity:[1,0]},{duration:.4});
+        view.classList.add("off");view.style.opacity=1;animate(home,{opacity:[0,1]},{duration:.4});
+      }
+    })();
+  })();
+
+  // each group rises once, the first time it scrolls into view
+  [".head",".step",".dl .card",".note","#faq details"].forEach(function(q){
+    var queue=[];
+    all(q).forEach(function(el){
+      el.style.opacity=0;
+      M.inView(el,function(){if(!queue.length)requestAnimationFrame(function(){rise(queue.splice(0))});queue.push(el)},{amount:.15});
+    });
+  });
+
+  M.hover(".ctas .abtn, .dl .abtn",function(el){animate(el,{scale:1.04},spring);return function(){animate(el,{scale:1},spring)}});
+  M.press(".abtn",function(el){animate(el,{scale:.96},{duration:.1});return function(){animate(el,{scale:1},spring)}});
+  all("#faq details").forEach(function(d){d.addEventListener("toggle",function(){if(d.open)animate(d.querySelector("p"),{y:[-8,0]},spring)})});
 })();
 </script>
 </body>
