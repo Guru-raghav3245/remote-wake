@@ -311,6 +311,23 @@ enum S { static let xs: CGFloat = 4, sm: CGFloat = 8, md: CGFloat = 12, lg: CGFl
 func ff(_ size: CGFloat, _ w: Font.Weight = .regular) -> Font { .system(size: size, weight: w, design: .monospaced) }
 var reduceMotion: Bool { NSWorkspace.shared.accessibilityDisplayShouldReduceMotion }
 
+// Motion, matched to the website and the phone app: one spring (0.5 s, 0.15 bounce) and a 70 ms stagger.
+var spring: Animation? { reduceMotion ? nil : .spring(response: 0.5, dampingFraction: 0.85) }
+struct Rise: ViewModifier {   // a view rises and fades in, [i] steps after the first
+    let i: Int
+    @State private var shown = reduceMotion
+    func body(content: Content) -> some View {
+        content.opacity(shown ? 1 : 0).offset(y: shown ? 0 : 18).onAppear { withAnimation(spring?.delay(Double(i) * 0.07)) { shown = true } }
+    }
+}
+extension View { func rise(_ i: Int) -> some View { modifier(Rise(i: i)) } }
+struct Springy: ButtonStyle {   // grows a little under the pointer, dips when pressed
+    @State private var over = false
+    func makeBody(configuration c: Configuration) -> some View {
+        c.label.scaleEffect(reduceMotion ? 1 : (c.isPressed ? 0.96 : (over ? 1.03 : 1))).onHover { over = $0 }.animation(spring, value: c.isPressed).animation(spring, value: over)
+    }
+}
+
 struct Card: ViewModifier {
     var tint = false
     func body(content: Content) -> some View {
@@ -344,7 +361,7 @@ struct AsciiButton: View {
                     .shadow(color: primary && enabled ? T.accent.opacity(0.45) : .clear, radius: 8)
             }
         }
-        .buttonStyle(.plain).opacity(enabled ? 1 : 0.45)
+        .buttonStyle(Springy()).opacity(enabled ? 1 : 0.45)
         .accessibilityLabel(title)
     }
 }
@@ -508,8 +525,10 @@ struct StepRow<A: View>: View {
             VStack(alignment: .leading, spacing: S.sm) {
                 Text(title).font(ff(16, .semibold)).foregroundStyle(done || active ? T.text : T.muted).frame(minHeight: 28, alignment: .leading)
                 if active {
-                    Text(text).font(ff(14)).foregroundStyle(T.muted).fixedSize(horizontal: false, vertical: true)
-                    action
+                    VStack(alignment: .leading, spacing: S.sm) {
+                        Text(text).font(ff(14)).foregroundStyle(T.muted).fixedSize(horizontal: false, vertical: true)
+                        action
+                    }.transition(.opacity.combined(with: .offset(y: -8)))
                 }
             }
         }
@@ -563,7 +582,7 @@ struct Hero: View {
     var phoneOnline: Bool { m.phones.first.map { !$0.hasSuffix("(offline)") } ?? false }
     var body: some View {
         VStack(alignment: .leading, spacing: S.md) {
-            AsciiWord(grid: word(info.0), color: info.1).id(info.0).transition(.opacity)
+            ZStack { AsciiWord(grid: word(info.0), color: info.1).id(info.0).transition(.opacity.combined(with: .scale(scale: 0.96))) }
             PathLine(live: m.running && m.holding && phoneOnline, phoneOnline: phoneOnline, macWord: m.running && m.holding ? "awake" : "asleep")
             HStack(alignment: .center, spacing: S.lg) {
                 if !m.running { AsciiButton("KEEP MY MAC AWAKE") { m.toggle() }.disabled(m.busy) }
@@ -637,11 +656,13 @@ struct LogView: View {
                 .font(ff(11.5)).padding(.horizontal, S.md).frame(height: 22)
                 .background(cur ? T.pink.opacity(0.10) : Color.clear)
                 .overlay(alignment: .leading) { if cur { Rectangle().fill(T.pink).frame(width: 2) } }
+                .transition(.move(edge: .bottom).combined(with: .opacity))
             }
             Spacer(minLength: 0)
         }
         .padding(.vertical, S.sm).frame(height: 6 * 22 + 2 * S.sm, alignment: .top).frame(maxWidth: .infinity, alignment: .leading)
         .background(T.card, in: RoundedRectangle(cornerRadius: 14)).overlay(RoundedRectangle(cornerRadius: 14).stroke(T.line, lineWidth: 1))
+        .clipped()
         .accessibilityLabel("Activity log")
     }
 }
@@ -691,7 +712,7 @@ struct HelpSheet: View {
                     HStack(alignment: .top, spacing: S.md) {
                         Image(systemName: tips[i].0).font(.system(size: 15)).foregroundStyle(T.accent).frame(width: 22)
                         Text(tips[i].1).font(ff(14)).foregroundStyle(T.text).fixedSize(horizontal: false, vertical: true)
-                    }
+                    }.rise(i)
                 }
             }.card()
             HStack { Spacer(); AsciiButton("DONE") { close() }.keyboardShortcut(.defaultAction) }
@@ -712,21 +733,21 @@ struct MainView: View {
                 Text("Remote Wake").font(ff(22, .bold)).foregroundStyle(T.text)
                 Spacer()
                 Button("Help") { help = true }.buttonStyle(Quiet())
-            }
+            }.rise(0)
             if !setupDone {
-                SetupView(m: m).frame(maxWidth: 560).frame(maxWidth: .infinity)
+                SetupView(m: m).frame(maxWidth: 560).frame(maxWidth: .infinity).rise(1)
             } else {
                 HStack(alignment: .top, spacing: S.lg) {
-                    VStack(spacing: S.lg) { Hero(m: m); PhoneCard(m: m); PermsCard(m: m) }.frame(width: 540)
-                    Readouts(m: m).frame(width: 280)
+                    VStack(spacing: S.lg) { Hero(m: m).rise(1); PhoneCard(m: m).rise(2); PermsCard(m: m).rise(3) }.frame(width: 540)
+                    Readouts(m: m).frame(width: 280).rise(2)
                 }
-                LogView(m: m)
+                LogView(m: m).rise(3)
             }
             if let e = m.error { Text(e).font(ff(13)).foregroundStyle(T.warn).padding(S.md).frame(maxWidth: .infinity, alignment: .leading).background(T.warnBg, in: RoundedRectangle(cornerRadius: 8)) }
         }
         .padding(S.xl).frame(width: 884).background(T.bg)
-        // a state change (awake/asleep, plugged in, steps ticking, phone online...) fades and eases instead of snapping
-        .animation(reduceMotion ? nil : .easeInOut(duration: 0.3), value: "\(m.running)\(m.holding)\(m.onAC)\(m.tsState)\(m.phoneOn)\(m.permsOK)\(m.ready)\(m.phones.first ?? "")\(setupDone)\(m.error ?? "")\(m.log.count)")
+        // a state change (awake/asleep, plugged in, steps ticking, phone online...) springs instead of snapping
+        .animation(spring, value: "\(m.running)\(m.holding)\(m.onAC)\(m.tsState)\(m.phoneOn)\(m.permsOK)\(m.ready)\(m.phones.first ?? "")\(setupDone)\(m.error ?? "")\(m.log.count)")
         .onChange(of: allDone) { if $0 { setupDone = true } }
         .onAppear { if allDone { setupDone = true } }
         .sheet(isPresented: $help) { HelpSheet { help = false } }
@@ -757,7 +778,7 @@ struct MenuView: View {
                     if FileManager.default.fileExists(atPath: resRoot + "/tmux/tmux") {
                         InfoRow(label: "Phone sessions") { Status(word: m.phoneOn && m.tmuxRunning ? "ready" : "starting", color: m.phoneOn && m.tmuxRunning ? T.accent : T.warn) }
                     }
-                }.card()
+                }.card().rise(1)
             }
             if let e = m.error { Text(e).font(ff(13)).foregroundStyle(T.warn) }
             HStack {
@@ -765,7 +786,7 @@ struct MenuView: View {
                 Spacer()
                 Button("Quit menu icon") { NSApplication.shared.terminate(nil) }.buttonStyle(Quiet())
             }
-        }.padding(S.lg).frame(width: 320).background(T.bg)
+        }.padding(S.lg).frame(width: 320).background(T.bg).animation(spring, value: "\(m.running)\(m.holding)\(m.onAC)\(m.ready)\(m.tsState)")
     }
 }
 
