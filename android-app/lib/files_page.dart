@@ -99,6 +99,7 @@ class FilesPage extends StatefulWidget {
 class _FilesPageState extends State<FilesPage> {
   String dir = '';
   List<(String, bool)> items = []; // (name, isDir)
+  DateTime loadedAt = DateTime.now(); // rows rise in only just after a folder opens, not when scrolled back into view
   bool busy = true;
   String? err;
 
@@ -133,7 +134,7 @@ class _FilesPageState extends State<FilesPage> {
     final lines = (await File(tmp).readAsString()).split('\n').where((l) => l.isNotEmpty).toList();
     final l = [for (final n in lines.skip(1)) n.endsWith('/') ? (n.substring(0, n.length - 1), true) : (n, false)]
       ..sort((a, b) => a.$2 != b.$2 ? (a.$2 ? -1 : 1) : a.$1.toLowerCase().compareTo(b.$1.toLowerCase()));
-    setState(() { dir = lines.isEmpty ? '/' : lines.first; items = l; busy = false; });
+    setState(() { dir = lines.isEmpty ? '/' : lines.first; items = l; busy = false; loadedAt = DateTime.now(); });
   }
 
   Future<void> _open(String name) async {
@@ -166,10 +167,11 @@ class _FilesPageState extends State<FilesPage> {
         child: Column(children: [
           Appear(child: busy ? LinearProgressIndicator(key: const ValueKey('bar'), color: s.accent, backgroundColor: s.line, minHeight: 2) : null),
           Appear(child: err != null ? Padding(key: ValueKey(err), padding: const EdgeInsets.all(Sp.lg), child: Text(err!, style: TextStyle(color: s.danger))) : null),
-          Expanded(child: AnimatedSwitcher(duration: const Duration(milliseconds: 220), child: ListView(key: ValueKey(dir), children: [
+          Expanded(child: AnimatedSwitcher(duration: const Duration(milliseconds: 250), child: ListView(key: ValueKey(dir), children: [
             if (dir.isNotEmpty && dir != '/') _row(s, Icons.arrow_upward, '..', () => _list('$dir/..')),
-            for (final it in items)
-              _row(s, it.$2 ? Icons.folder_outlined : _icon(it.$1), it.$1, () => it.$2 ? _list(dir == '/' ? '/${it.$1}' : '$dir/${it.$1}') : _open(it.$1), dim: it.$1.startsWith('.')),
+            for (final (i, it) in items.indexed)
+              Rise(i, key: ValueKey(it.$1), on: DateTime.now().difference(loadedAt).inMilliseconds < 600,
+                  child: _row(s, it.$2 ? Icons.folder_outlined : _icon(it.$1), it.$1, () => it.$2 ? _list(dir == '/' ? '/${it.$1}' : '$dir/${it.$1}') : _open(it.$1), dim: it.$1.startsWith('.'))),
             if (!busy && items.isEmpty && err == null) Padding(padding: const EdgeInsets.all(Sp.lg), child: Text('Empty folder', style: TextStyle(color: s.muted))),
           ]))),
         ]),

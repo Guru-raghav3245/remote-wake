@@ -197,8 +197,8 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
     return Column(children: [
       AsciiLaptop(mode),
       const SizedBox(height: Sp.md),
-      AnimatedSwitcher(duration: const Duration(milliseconds: 350), child: Text(word, key: ValueKey(word), style: TextStyle(fontSize: 26, fontWeight: FontWeight.w800, letterSpacing: 3, color: col))),
-      AnimatedSize(duration: const Duration(milliseconds: 280), curve: Curves.easeOutCubic, alignment: Alignment.topCenter, child: note != null
+      AnimatedSwitcher(duration: motionTime, transitionBuilder: riseIn, child: Text(word, key: ValueKey(word), style: TextStyle(fontSize: 26, fontWeight: FontWeight.w800, letterSpacing: 3, color: col))),
+      AnimatedSize(duration: motionTime, curve: spring, alignment: Alignment.topCenter, child: note != null
           ? Padding(padding: const EdgeInsets.only(top: Sp.sm), child: Text(note, textAlign: TextAlign.center, style: TextStyle(fontSize: 12, height: 1.4, color: !phoneNet ? s.warn : s.danger)))
           : const SizedBox(width: double.infinity)),
     ]);
@@ -308,9 +308,9 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
         ],
       ),
       body: ListView(padding: const EdgeInsets.all(Sp.lg), children: [
-        _hero(c, peers.where((p) => p['os'] == 'macOS').toList()),
+        Rise(0, child: _hero(c, peers.where((p) => p['os'] == 'macOS').toList())),
         const SizedBox(height: Sp.xl),
-        _connection(c),
+        Rise(1, child: _connection(c)),
         if (running) ...[
           const SizedBox(height: Sp.xl),
           if (peers.any((p) => p['os'] == 'macOS' && p['online'] == true)) _approve(c),
@@ -321,7 +321,7 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
           ]),
           const SizedBox(height: Sp.md),
           // computers appearing, going offline or being removed ease in and out
-          AnimatedSize(duration: const Duration(milliseconds: 300), curve: Curves.easeOutCubic, alignment: Alignment.topCenter, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          AnimatedSize(duration: motionTime, curve: spring, alignment: Alignment.topCenter, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           if (peers.isEmpty)
             AppCard(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               const Text('No computers yet', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
@@ -331,7 +331,7 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
               AsciiButton('Open the guide', primary: false, onPressed: _tutorial),
             ]))
           else
-            for (final p in peers.where((p) => p['online'] == true)) Padding(padding: const EdgeInsets.only(bottom: Sp.md), child: _computer(c, p)),
+            for (final (i, p) in peers.where((p) => p['online'] == true).indexed) Rise(i + 2, key: ValueKey('on${p['ip']}'), child: Padding(padding: const EdgeInsets.only(bottom: Sp.md), child: _computer(c, p))),
           // offline computers fold away while another one is online; with nothing online (or while editing) they show, so a Mac that went down is never hidden
           if (peers.any((p) => p['online'] != true)) ...[
             if (peers.any((p) => p['online'] == true) && !edit)
@@ -344,7 +344,7 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
                 ])),
               ),
             if (showOff || edit || !peers.any((p) => p['online'] == true))
-              for (final p in peers.where((p) => p['online'] != true)) Padding(padding: const EdgeInsets.only(bottom: Sp.md), child: _computer(c, p)),
+              for (final (i, p) in peers.where((p) => p['online'] != true).indexed) Rise(i, key: ValueKey('off${p['ip']}'), child: Padding(padding: const EdgeInsets.only(bottom: Sp.md), child: _computer(c, p))),
           ],
           if (edit && gone.isNotEmpty) ...[
             const SizedBox(height: Sp.md),

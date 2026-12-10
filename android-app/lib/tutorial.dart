@@ -32,13 +32,13 @@ class _TutorialPageState extends State<TutorialPage> {
 
   Widget _step(BuildContext c, int n, String title, String body, bool done, bool active, [Widget? action]) {
     final s = c.sage;
-    return Padding(
+    return Rise(n, child: Padding(
       padding: const EdgeInsets.only(bottom: Sp.lg),
       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Container(
           width: 28, height: 28, alignment: Alignment.center,
           decoration: BoxDecoration(borderRadius: BorderRadius.circular(8), color: done ? s.accent : (active ? s.soft : null), border: done ? null : Border.all(color: active ? s.accent : s.line)),
-          child: AnimatedSwitcher(duration: const Duration(milliseconds: 260), transitionBuilder: (w, a) => ScaleTransition(scale: a, child: FadeTransition(opacity: a, child: w)),
+          child: AnimatedSwitcher(duration: motionTime, transitionBuilder: (w, a) => ScaleTransition(scale: CurvedAnimation(parent: a, curve: spring), child: FadeTransition(opacity: a, child: w)),
               child: done ? Icon(Icons.check, key: const ValueKey('ok'), size: 16, color: s.onAccent) : Text('$n', key: ValueKey('n$n'), style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: active ? s.accent : s.muted))),
         ),
         const SizedBox(width: Sp.md),
@@ -51,7 +51,7 @@ class _TutorialPageState extends State<TutorialPage> {
           ]) : null),
         ])),
       ]),
-    );
+    ));
   }
 
   @override
@@ -81,7 +81,7 @@ class _TutorialPageState extends State<TutorialPage> {
               AsciiButton('Allow', onPressed: () async { await Store.setAskedBattery(); await Native.batteryExempt(); if (mounted) setState(() => battery = true); })),
           _step(c, 3, 'Find your Mac', 'On the Mac, open Remote Wake and finish its setup. It shows up here by itself.', done[2], cur == 2),
         ])),
-        AnimatedSize(duration: const Duration(milliseconds: 300), curve: Curves.easeOutCubic, alignment: Alignment.topCenter, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        AnimatedSize(duration: motionTime, curve: spring, alignment: Alignment.topCenter, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         if (macs.isNotEmpty) ...[
           const SizedBox(height: Sp.xl),
           const Caption('Your Mac is ready'),

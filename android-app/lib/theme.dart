@@ -1,11 +1,60 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import 'package:flutter/physics.dart';
 import 'package:flutter/scheduler.dart';
 
 // Terminal-bloom design language (see design/rose-style.html and design/tokens.md). Dark only, system monospace, spacing only from Sp.*.
 class Sp { static const xs = 4.0, sm = 8.0, md = 12.0, lg = 16.0, xl = 24.0, xxl = 32.0; }
 
 const mono = 'monospace';
+
+// Motion, matched to the website and the Mac app: one spring (0.5 s, 0.15 bounce) and a 70 ms stagger.
+const motionTime = Duration(milliseconds: 500);
+class _SpringCurve extends Curve {
+  const _SpringCurve();
+  static final _sim = SpringSimulation(SpringDescription.withDurationAndBounce(duration: motionTime, bounce: .15), 0, 1, 0);
+  @override
+  double transformInternal(double t) => _sim.x(t * motionTime.inMilliseconds / 1000);
+}
+const Curve spring = _SpringCurve();
+
+// The spring overshoots 1, so it drives movement only; opacity gets a plain ease.
+Widget riseIn(Widget child, Animation<double> a) => FadeTransition(
+      opacity: CurvedAnimation(parent: a, curve: Curves.easeOut),
+      child: SlideTransition(position: Tween(begin: const Offset(0, .18), end: Offset.zero).animate(CurvedAnimation(parent: a, curve: spring)), child: child),
+    );
+
+// A widget that rises into place once, [i] steps after the first. [on] false shows it at once (rows scrolled back into view).
+class Rise extends StatefulWidget {
+  final int i;
+  final bool on;
+  final Widget child;
+  const Rise(this.i, {super.key, required this.child, this.on = true});
+  @override
+  State<Rise> createState() => _RiseState();
+}
+
+class _RiseState extends State<Rise> with SingleTickerProviderStateMixin {
+  late final int _wait = 70 * math.min(widget.i, 10);
+  late final AnimationController _c = AnimationController(vsync: this, duration: motionTime + Duration(milliseconds: _wait), value: widget.on ? 0 : 1);
+  late final Animation<double> _a = CurvedAnimation(parent: _c, curve: Interval(_wait / (motionTime.inMilliseconds + _wait), 1));
+  @override
+  void initState() { super.initState(); _c.forward(); }
+  @override
+  void dispose() { _c.dispose(); super.dispose(); }
+  @override
+  Widget build(BuildContext c) => riseIn(widget.child, _a);
+}
+
+// Screens slide in a short way and fade, instead of the stock zoom.
+class _Slide extends PageTransitionsBuilder {
+  const _Slide();
+  @override
+  Widget buildTransitions<T>(PageRoute<T> route, BuildContext c, Animation<double> a, Animation<double> b, Widget child) => FadeTransition(
+        opacity: CurvedAnimation(parent: a, curve: Curves.easeOut),
+        child: SlideTransition(position: Tween(begin: const Offset(.12, 0), end: Offset.zero).animate(CurvedAnimation(parent: a, curve: Curves.easeOutCubic)), child: child),
+      );
+}
 
 class Sage extends ThemeExtension<Sage> {
   final Color bg, card, soft, line, text, muted, accent, onAccent, warn, warnBg, danger, dangerBg, pink, pinkBg, blue, screen;
@@ -30,6 +79,7 @@ ThemeData sageTheme() {
     fontFamily: mono,
     scaffoldBackgroundColor: s.bg,
     extensions: [s],
+    pageTransitionsTheme: const PageTransitionsTheme(builders: {TargetPlatform.android: _Slide()}),
     colorScheme: ColorScheme(brightness: Brightness.dark, primary: s.accent, onPrimary: s.onAccent, secondary: s.accent, onSecondary: s.onAccent, error: s.danger, onError: s.dangerBg, surface: s.bg, onSurface: s.text, onSurfaceVariant: s.muted, outline: s.line, outlineVariant: s.line, surfaceContainerHighest: s.card, primaryContainer: s.soft, onPrimaryContainer: s.text, tertiaryContainer: s.warnBg, onTertiaryContainer: s.warn, errorContainer: s.dangerBg, onErrorContainer: s.danger),
     textTheme: ThemeData(brightness: Brightness.dark, fontFamily: mono).textTheme.apply(bodyColor: s.text, displayColor: s.text, fontFamily: mono),
     appBarTheme: AppBarTheme(backgroundColor: s.bg, foregroundColor: s.text, elevation: 0, scrolledUnderElevation: 0, centerTitle: false, titleTextStyle: TextStyle(fontFamily: mono, fontSize: 18, fontWeight: FontWeight.w700, color: s.text)),
@@ -75,7 +125,7 @@ class StatusWord extends StatelessWidget {
           AnimatedContainer(duration: const Duration(milliseconds: 350), width: 8, height: 8, decoration: BoxDecoration(color: color, shape: BoxShape.circle, boxShadow: [BoxShadow(color: color.withValues(alpha: .7), blurRadius: 8)])),
           const SizedBox(width: Sp.sm),
         ],
-        AnimatedSwitcher(duration: const Duration(milliseconds: 300), child: Text(word, key: ValueKey(word), style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: color))),
+        AnimatedSwitcher(duration: motionTime, transitionBuilder: riseIn, child: Text(word, key: ValueKey(word), style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: color))),
       ]);
 }
 
@@ -239,10 +289,10 @@ class Appear extends StatelessWidget {
   const Appear({super.key, this.child});
   @override
   Widget build(BuildContext c) => AnimatedSize(
-        duration: const Duration(milliseconds: 260), curve: Curves.easeOutCubic, alignment: Alignment.topCenter,
-        child: AnimatedSwitcher(duration: const Duration(milliseconds: 260), child: child ?? const SizedBox(key: ValueKey('none'), width: double.infinity)),
+        duration: motionTime, curve: spring, alignment: Alignment.topCenter,
+        child: AnimatedSwitcher(duration: motionTime, transitionBuilder: riseIn, child: child ?? const SizedBox(key: ValueKey('none'), width: double.infinity)),
       );
 }
 
 Widget swapText(String t, TextStyle style, {TextAlign? align}) =>
-    AnimatedSwitcher(duration: const Duration(milliseconds: 260), child: Text(t, key: ValueKey(t), style: style, textAlign: align));
+    AnimatedSwitcher(duration: motionTime, transitionBuilder: riseIn, child: Text(t, key: ValueKey(t), style: style, textAlign: align));
